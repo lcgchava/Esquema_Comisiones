@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esquema 1 · ¿Paga por desempeño?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3EFEA; --card:#FFFFFF; --ink:#1E1E24; --muted:#6B6B73; --line:#E6E1DA;
+    --red:#D9333F; --red-soft:#FBE7E8; --green:#1E9A50; --green-soft:#E4F3E8; --green-ink:#146B38;
+    --navy:#141A26; --taupe:#6E645C; --sand:#BDB4AC;
+    --e1:#D9333F; --e2:#1E9A50; --e3:#2C6FB7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);font-family:"DM Sans",system-ui,sans-serif;color:var(--ink)}
+  .wrap{max-width:1240px;margin:0 auto;padding:36px 40px 60px}
+  .kicker{display:flex;align-items:center;gap:10px;color:var(--red);font-weight:700;letter-spacing:.18em;font-size:13px}
+  .kicker .dot{width:12px;height:12px;border-radius:50%;background:var(--red)}
+  h1{font-weight:400;font-size:40px;line-height:1.15;margin:12px 0 10px}
+  h1 em,h2 em{font-style:italic}
+  .lead{font-size:17px;color:var(--muted);max-width:860px;line-height:1.55;margin:0}
+  .bar-ctl{position:sticky;top:0;z-index:5;background:rgba(243,239,234,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line);margin:26px -40px 0;padding:12px 40px;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+  .bar-ctl label{font-size:13px;font-weight:500}
+  .rng{display:flex;align-items:center;gap:10px}
+  .rng input{width:220px;accent-color:var(--navy)}
+  .rng b{min-width:46px;font-size:15px}
+  .legend{display:flex;gap:16px;margin-left:auto;font-size:13px}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+  .stat{background:#fff;border-radius:14px;padding:18px 20px}
+  .stat .big{font-size:40px;font-weight:700;color:var(--red);line-height:1}
+  .stat .txt{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.4}
+  .stat .txt b{color:var(--ink);font-weight:500}
+  section{margin-top:44px}
+  .sec-k{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--red)}
+  h2{font-weight:400;font-size:28px;margin:6px 0 6px}
+  .sub{font-size:15px;color:var(--muted);margin:0 0 16px;max-width:900px;line-height:1.5}
+  .card{background:#fff;border-radius:14px;padding:20px 22px}
+  .two{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+  .note{background:var(--navy);color:#fff;border-radius:12px;padding:16px 20px;font-size:16px;line-height:1.45;display:flex;gap:14px;align-items:flex-start}
+  .note .ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .note b{color:#F4A3A9}
+  .side h4{margin:0 0 6px;font-size:16px}
+  .side p{margin:0 0 16px;font-size:14px;color:var(--muted);line-height:1.5}
+  .side p b{color:var(--ink);font-weight:500}
+  /* need chart */
+  .need-row{display:grid;grid-template-columns:150px 1fr 54px;align-items:center;gap:10px;height:22px;font-size:12.5px}
+  .need-track{position:relative;height:12px}
+  .need-bar{position:absolute;left:0;top:0;height:12px;border-radius:2px}
+  .need-row .v{text-align:right;font-weight:500}
+  .ref{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--navy)}
+  /* svg */
+  svg text{font-family:"DM Sans",system-ui,sans-serif}
+  .tip{position:fixed;pointer-events:none;background:var(--navy);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:20;white-space:nowrap}
+  table.cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+  table.cmp th{font-size:13px;letter-spacing:.06em;color:var(--muted);padding:14px 12px;text-align:center;font-weight:700}
+  table.cmp th:first-child,table.cmp td:first-child{text-align:left;padding-left:22px}
+  table.cmp td{padding:12px;border-top:1px solid var(--line);text-align:center;font-size:15px}
+  table.cmp td:first-child{font-weight:500}
+  table.cmp .good{background:var(--green-soft)}
+  .y{color:var(--green);font-weight:700;font-size:18px}
+  .n{color:var(--red);font-weight:700;font-size:18px}
+  .m{color:#B86E00;font-weight:700;font-size:18px}
+  .tag{display:inline-block;font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:var(--green);color:#fff;margin-left:6px;vertical-align:middle}
+  .num{font-size:22px}
+  .foot{margin-top:40px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
+  .share{display:flex;height:40px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:500;color:#fff}
+  .share div{display:flex;align-items:center;padding:0 12px;white-space:nowrap}
+  .share-lbl{font-size:13px;font-weight:500;margin:14px 0 6px}
+  .nav{display:flex;gap:6px;justify-content:center;padding:14px 0 0;font-family:"DM Sans",system-ui,sans-serif}
+  .nav a{font-size:13px;padding:7px 16px;border-radius:999px;text-decoration:none;color:#1E1E24;background:#fff;border:1px solid #E6E1DA}
+  .nav a.on{background:#141A26;color:#fff;border-color:#141A26}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="index.html" class="">Simulador</a><a href="analisis.html" class="on">¿Por qué no el Esquema 1?</a></nav>
+<div class="wrap">
+
+  <div class="kicker"><span class="dot"></span>PLAN 2027 · COMISIONES SMB · 22 PARTNERS</div>
+  <h1>El Esquema 1 paga por el tamaño de la cartera,<br><em>no por cumplir la meta</em></h1>
+  <p class="lead">La tasa del Esquema 1 depende de cuánto vende cada Partner en dólares, no de qué tanto cumple su propia meta. Sin reparto de cartera ni clientes nuevos, eso fija la tasa de cada quien desde el día uno. Abajo, cinco inconsistencias y por qué los esquemas 2 y 3 resuelven el problema.</p>
+
+  <div class="bar-ctl">
+    <div><label>% de cumplimiento de la meta</label>
+      <div class="rng"><input id="cum" type="range" min="50" max="130" step="5" value="100"><b id="cumv">100%</b></div></div>
+    <div><label>% cumplimiento clientes nuevos (Esquema 3)</label>
+      <div class="rng"><input id="cli" type="range" min="0" max="130" step="5" value="80"><b id="cliv">80%</b></div></div>
+    <div class="legend"><span><i style="background:var(--e1)"></i>Esquema 1</span><span><i style="background:var(--e2)"></i>Esquema 2</span><span><i style="background:var(--e3)"></i>Esquema 3</span></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <!-- 1 -->
+  <section>
+    <div class="sec-k">INCONSISTENCIA 1</div>
+    <h2>Dice que hay meta, <em>pero la tasa no la usa</em></h2>
+    <p class="sub">Cuánto de su propia meta tendría que vender cada Partner para llegar a la tasa máxima del Esquema 1 (<span id="topeLbl"></span> al mes). La línea marca el 100% de su meta.</p>
+    <div class="two">
+      <div class="card" id="need"></div>
+      <div class="card side">
+        <h4>Lo que muestra la gráfica</h4>
+        <p id="needTxt1"></p>
+        <p id="needTxt2"></p>
+        <p>Los cortes de $5K, $12K, $25K y $45K son <b>iguales para todos</b>, aunque las metas van de $5K a $79.5K. La meta solo aparece como ajuste: +2 puntos desde el 120% y revisión debajo del 80%.</p>
+        <h4 style="margin-top:6px">En los esquemas 2 y 3</h4>
+        <p>La tasa se define por el <b>% de cumplimiento de la meta individual</b>. Todos llegan al tope con el mismo esfuerzo relativo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <div class="sec-k">INCONSISTENCIA 2</div>
+    <h2>Mismo cumplimiento, <em>distinta tasa</em></h2>
+    <p class="sub">Tasa que recibe cada Partner si todos cumplen el mismo % de su meta (mueve el control de arriba). Cada punto es un Partner; pasa el cursor para ver quién es.</p>
+    <div class="card"><svg id="dots" viewBox="0 0 1140 300" width="100%"></svg></div>
+    <div class="note" style="margin-top:14px"><div class="ic">!</div><div id="dotsTxt"></div></div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <div class="sec-k">INCONSISTENCIA 3</div>
+    <h2>Reacciona <em>poco al esfuerzo</em></h2>
+    <p class="sub">Comisión por venta del grupo según el % de cumplimiento. Mientras más plana la curva, menos cambia el pago entre quien cumple y quien no.</p>
+    <div class="two">
+      <div class="card"><svg id="curve" viewBox="0 0 720 340" width="100%"></svg></div>
+      <div class="card side">
+        <h4>Esquema 1</h4>
+        <p id="curveTxt1"></p>
+        <h4>Esquemas 2 y 3</h4>
+        <p id="curveTxt2"></p>
+        <p>Un esquema de comisión debe <b>costar menos cuando no se cumple</b> y pagar más cuando sí se cumple. En el Esquema 1 el costo se mueve poco porque la tasa depende sobre todo del tamaño de la cartera.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <div class="sec-k">INCONSISTENCIA 4</div>
+    <h2>Saltos que <em>invitan a mover ventas</em> entre meses</h2>
+    <p class="sub">Pago mensual del Esquema 1 según la venta del mes. Como la tasa aplica a toda la venta, cruzar un corte por un dólar cambia el pago completo.</p>
+    <div class="two">
+      <div class="card"><svg id="steps" viewBox="0 0 720 320" width="100%"></svg></div>
+      <div class="card side" id="stepsTxt"></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <div class="sec-k">INCONSISTENCIA 5</div>
+    <h2>Se queda con <em>la cartera de hoy</em></h2>
+    <p class="sub">Reparto de la comisión total entre los Partners que ya tienen las carteras más grandes y el resto.</p>
+    <div class="card" id="share"></div>
+  </section>
+
+  <!-- VEREDICTO -->
+  <section>
+    <div class="sec-k" style="color:var(--green)">VEREDICTO</div>
+    <h2>Los esquemas 2 y 3 <em>pagan por desempeño</em></h2>
+    <p class="sub" id="verdSub"></p>
+    <table class="cmp" id="verd"></table>
+    <div class="note" style="margin-top:14px"><div class="ic">$</div><div id="verdTxt"></div></div>
+  </section>
+
+  <div class="foot">
+    Esquema 1: tasa según venta mensual (&lt;$5K 0% · $5K–12K 12% · $12K–25K 15% · $25K–45K 20% · $45K+ 24%), +2 puntos desde 120% de la meta (tope 26%).
+    Esquema 2: tasa según % de cumplimiento de la meta (&lt;60% 12% · 60–79% 15% · 80–99% 20% · 100–119% 24% · 120%+ 26%); sin comisión si la venta mensual es menor a $5K.
+    Esquema 3: Esquema 2 + bono de 1% a 5% por clientes nuevos (meta: 3 clientes al mes × $1,500).
+    Objetivo en esquemas 2 y 3 = el mayor entre la meta 2027, el promedio digital + 30% del print, y $6,000.
+    Venta 2027 = objetivo mensual × % de cumplimiento × 12. Comisión 2026 = estimado anual de los 22 Partners.
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="data/partners.js"></script>
+<script src="js/esquemas.js"></script>
+<script>
+const E=ESQUEMAS;
+// [nombre, meta 2027, prom. digital, prom. print, cartera, comisión 2026]
+const R=PARTNERS.map(p=>[p.nombre,p.meta2027,p.promDigital,p.promPrint,p.cartera,p.comision2026]);
+const TOPE=E.esquema1.cortes[E.esquema1.cortes.length-1];
+const C26=R.reduce((a,r)=>a+r[5],0);
+const COL={1:"#D9333F",2:"#1E9A50",3:"#2C6FB7"};
+const $=id=>document.getElementById(id);
+const M=n=>{const a=Math.abs(n);return(n<0?"−":"")+"$"+(a>=1e6?(a/1e6).toFixed(2)+"M":a>=1e3?Math.round(a/1e3)+"K":Math.round(a))};
+const D=n=>"$"+Math.round(n).toLocaleString("en-US");
+const P=x=>(x*100).toFixed(1)+"%";
+const P0=x=>Math.round(x*100)+"%";
+
+function adjObj(r){return Calc.objetivoAjustado({meta2027:r[1],promDigital:r[2],promPrint:r[3]})}
+function e1Rate(v,c){return Calc.tasaE1(v,c).tasa}
+function e2Rate(v,c){return Calc.tasaE2(v,c).tasa}
+function bonus(k){return Calc.bonoE3(k)}
+function per(s,c,k){return R.map(r=>{const o=s==1?r[1]:adjObj(r),v=o*c;let t=s==1?e1Rate(v,c):e2Rate(v,c);if(s==3&&t>0)t+=bonus(k);return{n:r[0],meta:r[1],o,v,t,pago:t*v*12,c26:r[5]}})}
+function tot(s,c,k){const p=per(s,c,k),venta=p.reduce((a,x)=>a+x.v*12,0),pago=p.reduce((a,x)=>a+x.pago,0);return{venta,pago,pct:pago/venta}}
+
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.left=(e.clientX+12)+"px";tip.style.top=(e.clientY-10)+"px";tip.style.opacity=1}
+function hideTip(){tip.style.opacity=0}
+
+/* ---------- estáticos (no dependen del control) ---------- */
+function drawNeed(){
+  const rows=R.map(r=>({n:r[0],need:TOPE/r[1]})).sort((a,b)=>a.need-b.need);
+  const max=9, W=100/max;
+  let h=`<div class="need-row" style="height:16px;color:var(--muted);font-size:11px"><span></span><div class="need-track"><span style="position:absolute;left:${W}%;transform:translateX(-50%)">100% de su meta</span></div><span></span></div>`;
+  rows.forEach(x=>{const ok=x.need<=1;h+=`<div class="need-row"><span>${x.n}</span><div class="need-track"><div class="need-bar" style="width:${Math.min(x.need,max)*W}%;background:${ok?'#1E9A50':x.need<=1.5?'#BDB4AC':'#D9333F'}"></div><div class="ref" style="left:${W}%"></div></div><span class="v" style="color:${ok?'var(--green)':'var(--ink)'}">${Math.round(x.need*100)}%</span></div>`});
+  $('need').innerHTML=h;
+  const ok=rows.filter(x=>x.need<=1).length, over3=rows.filter(x=>x.need>=3).length;
+  const jc=rows[0], last=rows[rows.length-1];
+  $('needTxt1').innerHTML=`Solo <b>${ok} de 22</b> pueden llegar a la tasa máxima cumpliendo su meta. ${jc.n} llega con apenas el <b>${Math.round(jc.need*100)}%</b> de su meta.`;
+  $('needTxt2').innerHTML=`<b>${over3} Partners</b> necesitarían vender 3 veces su meta o más. Las metas más chicas ($5K) necesitarían el <b>${Math.round(last.need*100)}%</b>: la tasa máxima es inalcanzable.`;
+}
+function drawSteps(){
+  const W=720,H=320,L=60,Rm=20,T=20,B=44,xmax=60000,ymax=15000;
+  const X=v=>L+(v/xmax)*(W-L-Rm), Y=p=>H-B-(p/ymax)*(H-T-B);
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
+  for(let p=0;p<=ymax;p+=5000){s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(p)}" y2="${Y(p)}" stroke="#EEE9E2"/><text x="${L-8}" y="${Y(p)+4}" font-size="11" fill="#6B6B73" text-anchor="end">${M(p)}</text>`}
+  for(let v=0;v<=xmax;v+=10000){s+=`<text x="${X(v)}" y="${H-B+18}" font-size="11" fill="#6B6B73" text-anchor="middle">${M(v)}</text>`}
+  s+=`<text x="${(L+W-Rm)/2}" y="${H-6}" font-size="12" fill="#6B6B73" text-anchor="middle">Venta del mes</text>`;
+  const ec=E.esquema1.cortes, et=E.esquema1.tasas, bnd=[0,...ec,xmax];
+  const cuts=et.map((t,i)=>[bnd[i],bnd[i+1],t]);
+  cuts.forEach(([a,b,t])=>{s+=`<line x1="${X(a)}" y1="${Y(a*t)}" x2="${X(b)}" y2="${Y(b*t)}" stroke="#D9333F" stroke-width="3"/>`});
+  ec.map((v,i)=>[v,et[i],et[i+1]]).forEach(([v,a,b])=>{
+    s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(v*a)}" y2="${Y(v*b)}" stroke="#D9333F" stroke-dasharray="3 3"/>`;
+    s+=`<circle cx="${X(v)}" cy="${Y(v*b)}" r="4" fill="#D9333F"/><circle cx="${X(v)}" cy="${Y(v*a)}" r="4" fill="#fff" stroke="#D9333F" stroke-width="2"/>`;
+    s+=`<text x="${X(v)+6}" y="${Y(v*b)-8}" font-size="11.5" font-weight="700" fill="#141A26">+${D(v*(b-a))}</text>`;
+  });
+  $('steps').innerHTML=s;
+  const jumps=ec.map((v,i)=>({v,a:et[i],b:et[i+1],d:v*(et[i+1]-et[i])}));
+  const big=jumps.reduce((m,j)=>j.d>m.d&&j.v<TOPE?j:m,jumps[0]);
+  $('stepsTxt').innerHTML=`<h4>Un dólar, ${D(big.d)} de diferencia</h4>
+   <p>Vender <b>${D(big.v-1)}</b> paga <b>${D((big.v-1)*big.a)}</b>. Vender <b>${D(big.v)}</b> paga <b>${D(big.v*big.b)}</b>.</p>
+   <p>Lo mismo pasa en cada corte: ${jumps.filter(j=>j!==big).map(j=>`<b>+${D(j.d)}</b> en ${M(j.v)}`).join(', ')}.</p>
+   <p>El incentivo es <b>acomodar órdenes</b> para cruzar el corte un mes y no el siguiente, no vender más.</p>
+   <h4>En los esquemas 2 y 3</h4>
+   <p>El corte depende del <b>% de la meta de cada Partner</b>, no de un monto igual para todos, así que no hay un punto en dólares que convenga a todo el equipo.</p>`;
+}
+
+/* ---------- dinámicos ---------- */
+function draw(){
+  const c=$('cum').value/100,k=$('cli').value/100;
+  $('cumv').textContent=P0(c);$('cliv').textContent=P0(k);
+  const t1=tot(1,c,k),t2=tot(2,c,k),t3=tot(3,c,k);
+  const p1=per(1,c,k),p2=per(2,c,k);
+  const e1t=p1.map(x=>x.t), dist=[...new Set(e1t.map(x=>Math.round(x*100)))].sort((a,b)=>a-b);
+  const low=p1.filter(x=>x.t<.2).length;
+  const top2=p1.slice(0,2).reduce((a,x)=>a+x.pago,0)/t1.pago;
+
+  $('stats').innerHTML=[
+    [`${R.filter(r=>r[1]>=TOPE).length} de 22`,`Partners pueden llegar a la tasa máxima del Esquema 1 <b>cumpliendo su meta</b>.`],
+    (()=>{const b=R.reduce((m,r)=>r[1]>m[1]?r:m,R[0]);return[P0(TOPE/b[1]),`de su meta le basta a <b>${b[0]}</b> para cobrar la tasa máxima.`]})(),
+    [`${low} de 22`,`cobran <b>menos de 20%</b> en el Esquema 1 aun cumpliendo el ${P0(c)} de su meta.`],
+    [P0(top2),`de la comisión del Esquema 1 se va a <b>2 Partners</b>, los de mayor cartera.`]
+  ].map(s=>`<div class="stat"><div class="big">${s[0]}</div><div class="txt">${s[1]}</div></div>`).join('');
+
+  /* dot plot */
+  {const W=1140,H=300,L=130,Rm=30,xmax=.32,rows=[[1,"Esquema 1",per(1,c,k)],[2,"Esquema 2",p2],[3,"Esquema 3",per(3,c,k)]];
+   const X=t=>L+(t/xmax)*(W-L-Rm);
+   let s="";
+   for(let t=0;t<=.30001;t+=.05){s+=`<line x1="${X(t)}" x2="${X(t)}" y1="20" y2="${H-40}" stroke="#EEE9E2"/><text x="${X(t)}" y="${H-18}" font-size="12" fill="#6B6B73" text-anchor="middle">${Math.round(t*100)}%</text>`}
+   s+=`<text x="${(L+W)/2}" y="${H-2}" font-size="12" fill="#6B6B73" text-anchor="middle">Tasa de comisión</text>`;
+   rows.forEach(([id,name,pp],ri)=>{const y=60+ri*80;
+     s+=`<text x="${L-16}" y="${y+5}" font-size="14" font-weight="700" fill="${COL[id]}" text-anchor="end">${name}</text>`;
+     const g={};pp.forEach(x=>{const key=Math.round(x.t*1000);(g[key]=g[key]||[]).push(x)});
+     Object.values(g).forEach(arr=>{arr.forEach((x,i)=>{const col=Math.floor(i/6),row=i%6;const cx=X(x.t)+col*13-((Math.ceil(arr.length/6)-1)*6.5),cy=y+(row-2.5)*10;
+       s+=`<circle cx="${cx}" cy="${cy}" r="5.2" fill="${COL[id]}" fill-opacity=".85" stroke="#fff" data-n="${x.n}" data-t="${P0(x.t)}" data-m="${D(x.meta)}"/>`});
+       s+=`<text x="${X(arr[0].t)}" y="${y-34}" font-size="11" fill="#6B6B73" text-anchor="middle">${arr.length}</text>`});
+   });
+   $('dots').innerHTML=s;
+   $('dots').querySelectorAll('circle').forEach(el=>{el.addEventListener('mousemove',e=>showTip(e,`<b>${el.dataset.n}</b> · meta ${el.dataset.m} · tasa ${el.dataset.t}`));el.addEventListener('mouseleave',hideTip)});
+   const r2=[...new Set(p2.map(x=>Math.round(x.t*100)))];
+   $('dotsTxt').innerHTML=`Con todos cumpliendo el <b>${P0(c)}</b> de su meta, el Esquema 1 reparte <b>${dist.length} tasas distintas</b> (de ${dist[0]}% a ${dist[dist.length-1]}%) según el tamaño de cada Partner. El Esquema 2 paga <b>${r2.length==1?'la misma tasa a todos':r2.length+' tasas'}</b> (${r2.join('% / ')}%): mismo esfuerzo, mismo premio.`;
+  }
+
+  /* curva */
+  {const W=720,H=340,L=56,Rm=20,T=20,B=44,cs=[];for(let x=50;x<=130;x+=5)cs.push(x/100);
+   const X=x=>L+((x-.5)/.8)*(W-L-Rm), Y=y=>H-B-(y/.32)*(H-T-B);
+   let s="";
+   for(let y=0;y<=.30001;y+=.05){s+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(y)}" y2="${Y(y)}" stroke="#EEE9E2"/><text x="${L-8}" y="${Y(y)+4}" font-size="11" fill="#6B6B73" text-anchor="end">${Math.round(y*100)}%</text>`}
+   [.5,.6,.8,1,1.2,1.3].forEach(x=>{s+=`<text x="${X(x)}" y="${H-B+18}" font-size="11" fill="#6B6B73" text-anchor="middle">${Math.round(x*100)}%</text>`});
+   s+=`<text x="${(L+W)/2}" y="${H-6}" font-size="12" fill="#6B6B73" text-anchor="middle">% de cumplimiento de la meta</text>`;
+   s+=`<line x1="${X(c)}" x2="${X(c)}" y1="${T}" y2="${H-B}" stroke="#141A26" stroke-dasharray="4 4"/>`;
+   [1,2,3].forEach(id=>{const pts=cs.map(x=>[X(x),Y(tot(id,x,k).pct)]);
+     s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${COL[id]}" stroke-width="3"/>`;
+     const cur=tot(id,c,k).pct;s+=`<circle cx="${X(c)}" cy="${Y(cur)}" r="5" fill="${COL[id]}"/><text x="${X(c)+8}" y="${Y(cur)+(id==1?14:-6)}" font-size="12" font-weight="700" fill="${COL[id]}">${P(cur)}</text>`});
+   $('curve').innerHTML=s;
+   const a=tot(1,.7,k).pct,b=tot(1,1.2,k).pct,a2=tot(2,.7,k).pct,b2=tot(2,1.2,k).pct;
+   $('curveTxt1').innerHTML=`Del 70% al 120% de cumplimiento, la comisión por venta va de <b>${P(a)}</b> a <b>${P(b)}</b>: sube solo <b>${((b-a)*100).toFixed(1)} puntos</b>.`;
+   $('curveTxt2').innerHTML=`En el mismo rango, el Esquema 2 va de <b>${P(a2)}</b> a <b>${P(b2)}</b>: sube <b>${((b2-a2)*100).toFixed(1)} puntos</b>, ${((b2-a2)/(b-a)).toFixed(1)} veces más. Y con bajo cumplimiento cuesta menos que el Esquema 1.`;
+  }
+
+  /* concentración */
+  {const sh=(pp,tt)=>pp.slice(0,2).reduce((a,x)=>a+x.pago,0)/tt.pago;
+   const bar=(lbl,s,col)=>`<div class="share-lbl">${lbl}</div><div class="share"><div style="width:${s*100}%;background:${col}">2 Partners · ${P0(s)}</div><div style="flex:1;background:#BDB4AC;color:#141A26">20 Partners · ${P0(1-s)}</div></div>`;
+   const s1=sh(p1,t1),s2=sh(p2,t2);
+   $('share').innerHTML=bar("Esquema 1",s1,"#D9333F")+bar("Esquema 2",s2,"#1E9A50")+
+   `<p style="font-size:14px;color:var(--muted);margin:14px 0 0;line-height:1.5">En el Esquema 1, los 2 Partners con más cartera (${R[0][4]} y ${R[1][4]} clientes) se llevan el <b style="color:var(--ink)">${P0(s1)}</b> de toda la comisión, porque son los únicos que llegan a la tasa máxima. Sin repartir cartera ni dar clientes, el resto no tiene cómo crecer hasta ese corte.</p>`;
+  }
+
+  /* veredicto */
+  {const vs=[t1,t2,t3];
+   const cell=(i,h)=>`<td class="${i>0?'good':''}">${h}</td>`;
+   const Y='<span class="y">✓</span>',N='<span class="n">✗</span>',Mx='<span class="m">~</span>';
+   const crit=[
+     ["La tasa depende de la meta de cada Partner",[N,Y,Y]],
+     ["Todos pueden llegar a la tasa máxima",[N,Y,Y]],
+     ["Mismo cumplimiento = misma tasa",[N,Y,Y]],
+     ["El costo sube y baja con el cumplimiento",[Mx,Y,Y]],
+     ["Sin cortes en dólares que convengan a todos",[N,Y,Y]],
+     ["Impulsa clientes nuevos",[N,N,Y]],
+   ];
+   $('verd').innerHTML=`<tr><th></th><th>ESQUEMA 1</th><th>ESQUEMA 2<span class="tag">PAGA POR DESEMPEÑO</span></th><th>ESQUEMA 3<span class="tag">+ CLIENTES NUEVOS</span></th></tr>`+
+     crit.map(([t,v])=>`<tr><td>${t}</td>${v.map((x,i)=>cell(i,x)).join('')}</tr>`).join('')+
+     `<tr><td>Comisiones al ${P0(c)} de cumplimiento</td>${vs.map((x,i)=>cell(i,`<span class="num">${M(x.pago)}</span>`)).join('')}</tr>`+
+     `<tr><td>Comisión por venta</td>${vs.map((x,i)=>cell(i,P(x.pct))).join('')}</tr>`+
+     `<tr><td>vs. comisión 2026 (${M(C26)})</td>${vs.map((x,i)=>{const d=x.pago-C26;return cell(i,`<span style="color:${d<=0?'var(--green)':'var(--red)'};font-weight:700">${d<=0?'−':'+'}${M(Math.abs(d))}</span>`)}).join('')}</tr>`;
+   // equivalente: ¿a qué % de cumplimiento el Esquema 2 cuesta lo mismo que el Esquema 1 al 100%?
+   const ref=tot(1,1,k).pago;let eq=null;for(let x=.5;x<=1.3001;x+=.01){if(tot(2,x,k).pago>=ref){eq=x;break}}
+   $('verdSub').textContent=`El Esquema 1 cuesta menos porque deja de pagar a la mayoría, no porque premie el desempeño. Los esquemas 2 y 3 cuestan más solo cuando el equipo cumple.`;
+   $('verdTxt').innerHTML=`El Esquema 1 al 100% cuesta <b>${M(ref)}</b>. Con el equipo al <b>~${eq?Math.round(eq*100):'—'}%</b> de cumplimiento, el Esquema 2 cuesta lo mismo; el costo adicional solo aparece cuando el equipo cumple más. Con el ${P0(c)} de cumplimiento: Esquema 1 ${M(t1.pago)} · Esquema 2 ${M(t2.pago)} · Esquema 3 ${M(t3.pago)}.`;
+  }
+}
+$('topeLbl').textContent=M(TOPE);drawNeed();drawSteps();
+['cum','cli'].forEach(id=>$(id).addEventListener('input',draw));
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de comisiones SMB 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3EFEA; --card:#FFFFFF; --ink:#1E1E24; --muted:#6B6B73; --line:#E6E1DA;
+    --red:#D9333F; --red-soft:#FBE7E8; --green:#1E9A50; --green-soft:#E4F3E8; --green-ink:#146B38;
+    --amber:#B86E00; --amber-soft:#FCF1DE; --navy:#0D2240;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#D9D4CC;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink)}
+  .stage{display:flex;justify-content:center;padding:24px}
+  .page{width:1600px;min-height:900px;background:var(--bg);border-radius:6px;padding:28px 36px 22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+  .kicker{display:flex;align-items:center;gap:10px;color:var(--red);font-weight:700;letter-spacing:.18em;font-size:13px}
+  .kicker .dot{width:12px;height:12px;border-radius:50%;background:var(--red)}
+  .head{display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-weight:400;font-size:34px;margin:8px 0 0}
+  h1 em{font-style:italic;font-weight:400}
+  .tabs{display:flex;gap:10px}
+  .tab{padding:8px 22px;border-radius:999px;background:#fff;font-size:13px;color:var(--ink);border:1px solid var(--line);cursor:pointer}
+  .tab.on{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
+  .body{display:grid;grid-template-columns:300px 1fr;gap:20px;flex:1}
+  .panel{background:#fff;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:16px}
+  .ptitle{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--green)}
+  .ctl label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+  .ctl .hint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+  .ctl select,.ctl input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:#fff}
+  .rng{display:flex;align-items:center;gap:10px}
+  .rng input{flex:1;accent-color:var(--red)}
+  .rng b{min-width:52px;text-align:right;font-size:14px}
+  .sep{height:1px;background:var(--line)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{flex:1;border:0;background:#fff;padding:7px 4px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+  .seg button.on{background:var(--navy);color:#fff}
+  .disabled{opacity:.45;pointer-events:none}
+  .main{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .cmp{background:#fff;border-radius:14px;overflow:hidden}
+  .cmp table{width:100%;border-collapse:collapse}
+  .cmp th{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;padding:14px 10px;text-align:center}
+  .cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:26px;width:230px}
+  .cmp td{text-align:center;padding:12px 10px;border-top:1px solid var(--line);font-size:28px;color:#5E5E66}
+  .cmp td:first-child{font-size:16px;font-weight:700;color:var(--ink)}
+  .cmp .col-s{cursor:pointer;transition:background .15s}
+  .cmp .col-s:hover{background:#FAF8F5}
+  .cmp .best{background:var(--green-soft) !important;color:var(--green) !important;font-weight:700}
+  .cmp th.best{color:var(--green)}
+  .cmp .sel{box-shadow:inset 0 3px 0 var(--navy)}
+  .cmp .neg{color:var(--red)}
+  .cmp tr.save td{color:var(--green)}
+  .cmp tr.save td.neg{color:var(--red)}
+  .cmp small{font-size:15px;font-weight:500}
+  .badge{display:inline-block;font-size:10px;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:var(--green);color:#fff;margin-left:6px;vertical-align:middle}
+  .grid2{display:grid;grid-template-columns:420px 1fr;gap:18px;min-height:0}
+  .card{background:#fff;border-radius:12px;padding:16px 18px}
+  .ctitle{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .ctitle h3{margin:0;font-size:13px;letter-spacing:.12em;color:var(--green)}
+  .ctitle span{font-size:12px;color:var(--muted)}
+  .tier{display:grid;grid-template-columns:1fr 74px 64px;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;margin-bottom:6px;background:#F8F6F2;font-size:14px}
+  .tier .rate{font-size:20px;font-weight:700;text-align:right}
+  .tier .n{font-size:12px;color:var(--muted);text-align:right}
+  .tier.on{background:var(--green-soft);color:var(--green-ink);outline:1.5px solid var(--green)}
+  .tier.on .n{color:var(--green-ink)}
+  .bonus{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-size:13px}
+  .vt{width:100%;border-collapse:collapse;font-size:13px}
+  .vt th{text-align:right;font-size:11px;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+  .vt th:first-child,.vt td:first-child{text-align:left}
+  .vt td{text-align:right;padding:6px 8px;border-bottom:1px solid #F1EDE7;white-space:nowrap}
+  .vt tr{cursor:pointer}
+  .vt tr:hover td{background:#FAF8F5}
+  .vt tr.pick td{background:#EEF2F8}
+  .vt .adj{display:inline-block;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--amber-soft);color:var(--amber);margin-left:6px}
+  .bar{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+  .bar i{display:block;height:8px;border-radius:2px}
+  .scroll{max-height:330px;overflow:auto}
+  .foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--muted);line-height:1.5}
+  .take{font-size:17px}
+  .take b{font-weight:700}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .chip{background:#fff;border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:16px}
+  .chip .big{font-size:26px;font-weight:700;white-space:nowrap}
+  .chip .txt{font-size:13px;color:var(--muted);line-height:1.35}
+  .nav{display:flex;gap:6px;justify-content:center;padding:14px 0 0;font-family:"DM Sans",system-ui,sans-serif}
+  .nav a{font-size:13px;padding:7px 16px;border-radius:999px;text-decoration:none;color:#1E1E24;background:#fff;border:1px solid #E6E1DA}
+  .nav a.on{background:#141A26;color:#fff;border-color:#141A26}
+</style>
+</head>
+<body>
+<nav class="nav"><a href="index.html" class="on">Simulador</a><a href="analisis.html" class="">¿Por qué no el Esquema 1?</a></nav>
+<div class="stage"><div class="page">
+
+  <div class="head">
+    <div>
+      <div class="kicker"><span class="dot"></span>SIMULADOR 2027 · SMB · 22 PARTNERS</div>
+      <h1 id="title">¿Qué esquema de comisiones conviene?</h1>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <div class="body">
+    <!-- PANEL DE CONTROLES (en Power BI: segmentaciones + parámetros What-if) -->
+    <aside class="panel">
+      <div class="ptitle">CUMPLIMIENTO</div>
+      <div class="ctl">
+        <label>% cumplimiento (solo comisión)</label>
+        <div class="rng"><input id="cum" type="range" min="50" max="130" step="5" value="100"><b id="cumv">100%</b></div>
+        <div class="hint">Qué tanto de su objetivo vende cada Partner. Define el tramo en los esquemas 2 y 3.</div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="ptitle">OBJETIVOS Y METAS</div>
+      <div class="ctl">
+        <label>Objetivo que usa cada esquema</label>
+        <select id="objMode">
+          <option value="porEsquema">Esquema 1: Meta 2027 · Esquemas 2 y 3: ajustado</option>
+          <option value="meta">Todos con Meta 2027</option>
+          <option value="adj">Todos con objetivo ajustado</option>
+        </select>
+        <div class="hint">Por defecto, el Esquema 1 usa la Meta 2027 y los esquemas 2 y 3 el objetivo ajustado.</div>
+      </div>
+      <div class="ctl" id="adjBox">
+        <label>Objetivo ajustado = máx(Meta, Digital + % Print, mínimo)</label>
+        <div class="rng"><span style="font-size:12px;color:var(--muted);width:64px">% Print</span><input id="pp" type="range" min="0" max="100" step="5" value="30"><b id="ppv">30%</b></div>
+        <div class="rng" style="margin-top:6px"><span style="font-size:12px;color:var(--muted);width:64px">Mínimo</span><input id="minObj" type="number" min="0" step="500" value="6000"></div>
+      </div>
+      <div class="ctl">
+        <label>Ajuste general a las metas</label>
+        <div class="rng"><input id="ajm" type="range" min="-20" max="20" step="5" value="0"><b id="ajmv">0%</b></div>
+        <div class="hint">Sube o baja todas las metas a la vez para probar escenarios.</div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="ptitle">CLIENTES NUEVOS · ESQUEMA 3</div>
+      <div class="ctl" id="cliBox">
+        <div class="rng"><span style="font-size:12px;color:var(--muted);width:96px">Clientes/mes</span><input id="cliN" type="number" min="1" step="1" value="3"></div>
+        <div class="rng" style="margin-top:6px"><span style="font-size:12px;color:var(--muted);width:96px">Ticket</span><input id="cliT" type="number" min="0" step="100" value="1500"></div>
+        <label style="margin-top:10px">% cumplimiento clientes nuevos</label>
+        <div class="rng"><input id="cli" type="range" min="0" max="130" step="5" value="80"><b id="cliv">80%</b></div>
+        <div class="hint">Bono de 1% a 5% que se suma a la tasa del esquema 2.</div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="ctl">
+        <label>Vendedor</label>
+        <select id="rep"><option value="">Todos (22)</option></select>
+      </div>
+    </aside>
+
+    <section class="main">
+      <!-- TABLA COMPARATIVA (estilo slide Plan 2027) -->
+      <div class="cmp"><table id="cmp"></table></div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="ctitle"><h3 id="tierTitle">ESCALA · ESQUEMA 2</h3><span>Partners por tramo</span></div>
+          <div id="tiers"></div>
+          <div class="bonus" id="bonus"></div>
+        </div>
+        <div class="card" style="min-width:0">
+          <div class="ctitle"><h3>DETALLE POR VENDEDOR</h3><span id="vtNote"></span></div>
+          <div class="scroll"><table class="vt" id="vt"></table></div>
+        </div>
+      </div>
+
+      <div class="take" id="take"></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <div>2026 = estimado anual de venta y comisión de los 22 Partners. 2027 = objetivo mensual × % cumplimiento × 12; el cumplimiento se aplica una sola vez.<br>
+    Esquema 1: tramo por tamaño de la venta mensual (&lt;$5K 0% · &lt;$12K 12% · &lt;$25K 15% · &lt;$45K 20% · 24%), +2 puntos desde 120% (tope 26%). Esquemas 2 y 3: tramo por % de cumplimiento. Esquema 3: + bono por clientes nuevos (meta = clientes/mes × ticket × 12).</div>
+    <div>Simulador de comisiones SMB 2027</div>
+  </div>
+
+</div></div>
+
+<script src="data/partners.js"></script>
+<script src="js/esquemas.js"></script>
+<script>
+const E=ESQUEMAS;
+// [nombre, Meta 2027, Prom. digital, Prom. print, Venta 2026, Comisión 2026]
+const R=PARTNERS.map(p=>[p.nombre,p.meta2027,p.promDigital,p.promPrint,p.venta2026,p.comision2026]);
+const S=[
+ {n:E.esquema1.nombre,tiers:Calc.etiquetasE1()},
+ {n:E.esquema2.nombre,tiers:Calc.etiquetasE2()},
+ {n:E.esquema3.nombre,tiers:Calc.etiquetasE2()}
+];
+let sel=1, pick="";
+const $=id=>document.getElementById(id);
+R.forEach(r=>{const o=document.createElement('option');o.value=r[0];o.textContent=r[0];$('rep').appendChild(o)});
+$('tabs').innerHTML=["1 · Comparativo","2 · Escala","3 · Vendedores"].map((t,i)=>`<span class="tab ${i==0?'on':''}">${t}</span>`).join('');
+// valores iniciales desde esquemas.js
+$('cum').value=Math.round(E.defaults.cumplimiento*100);$('cli').value=Math.round(E.defaults.cumplimientoClientes*100);
+$('ajm').value=Math.round(E.defaults.ajusteMetas*100);$('pp').value=Math.round(E.objetivoAjustado.pctPrint*100);
+$('minObj').value=E.objetivoAjustado.minimo;$('cliN').value=E.esquema3.clientesMes;$('cliT').value=E.esquema3.ticket;
+
+function P(){return{c:$('cum').value/100,mode:$('objMode').value,pp:$('pp').value/100,min:+$('minObj').value||0,aj:$('ajm').value/100,
+  cliN:+$('cliN').value||0,cliT:+$('cliT').value||0,k:$('cli').value/100,rep:$('rep').value}}
+function objs(r,p){const adj=Calc.objetivoAjustado({meta2027:r[1],promDigital:r[2],promPrint:r[3]},{pctPrint:p.pp,minimo:p.min});return{meta:r[1],adj,isAdj:Math.round(adj)!==r[1]}}
+function objFor(r,i,p){const o=objs(r,p);const base=p.mode==="meta"?o.meta:p.mode==="adj"?o.adj:(i==0?o.meta:o.adj);return base*(1+p.aj)}
+function rate(i,v,p){
+  const x=i==0?Calc.tasaE1(v,p.c):Calc.tasaE2(v,p.c);
+  const b=(i==2&&x.tasa>0)?bonus(p):0;
+  return{t:x.tasa,ti:x.tramo,b}
+}
+function bonus(p){return Calc.bonoE3(p.k,{clientesMes:p.cliN,ticket:p.cliT})}
+function rows(i,p){return R.filter(r=>!p.rep||r[0]===p.rep).map(r=>{const o=objFor(r,i,p),v=o*p.c,x=rate(i,v,p);
+  return{n:r[0],obj:o,venta:v*12,t:x.t+x.b,ti:x.ti,pago:(x.t+x.b)*v*12,c26:r[5],v26:r[4],adj:objs(r,p).isAdj}})}
+function tot(rs){const venta=rs.reduce((a,r)=>a+r.venta,0),pago=rs.reduce((a,r)=>a+r.pago,0),c26=rs.reduce((a,r)=>a+r.c26,0),v26=rs.reduce((a,r)=>a+r.v26,0);
+  return{venta,pago,pct:venta?pago/venta:0,c26,v26,ah:c26-pago}}
+const M=n=>{const a=Math.abs(n),s=n<0?"−":"";return s+"$"+(a>=1e6?(a/1e6).toFixed(2)+"M":a>=1e3?Math.round(a/1e3)+"K":Math.round(a))};
+const D=n=>"$"+Math.round(n).toLocaleString("en-US");
+const pc=x=>(x*100).toFixed(1)+"%";
+
+function draw(){
+  const p=P();
+  $('cumv').textContent=Math.round(p.c*100)+"%";$('ppv').textContent=Math.round(p.pp*100)+"%";
+  $('ajmv').textContent=(p.aj>0?"+":"")+Math.round(p.aj*100)+"%";$('cliv').textContent=Math.round(p.k*100)+"%";
+  $('adjBox').classList.toggle('disabled',p.mode==="meta");
+  $('cliBox').classList.toggle('disabled',sel!==2);
+  const all=[0,1,2].map(i=>tot(rows(i,p)));
+  const best=sel;
+  const base=all[0];
+  const H=i=>`class="col-s ${i==best?'best':''} ${i==sel?'sel':''}" onclick="sel=${i};draw()"`;
+  $('cmp').innerHTML=`
+   <tr><th></th><th>2026 REAL</th>${S.map((s,i)=>`<th ${H(i)}>${s.n.toUpperCase()}${i>0?'<span class="badge">PAGA POR DESEMPEÑO</span>':''}</th>`).join('')}</tr>
+   <tr><td>Venta</td><td>${M(base.v26)}</td>${all.map((a,i)=>`<td ${H(i)}>${M(a.venta)}</td>`).join('')}</tr>
+   <tr><td>Comisiones</td><td>${M(base.c26)}</td>${all.map((a,i)=>`<td ${H(i)}>${M(a.pago)}</td>`).join('')}</tr>
+   <tr><td>Comisión por venta</td><td>${pc(base.c26/base.v26)}</td>${all.map((a,i)=>`<td ${H(i)}>${pc(a.pct)}</td>`).join('')}</tr>
+   <tr class="save"><td style="color:var(--green)">Ahorro vs. 2026</td><td></td>${all.map((a,i)=>`<td ${H(i)} ${a.ah<0?'data-n':''}><span class="${a.ah<0?'neg':''}">${a.ah<0?'+'+M(-a.ah):M(a.ah)} <small>(${a.ah<0?'sobrecosto':Math.round(a.ah/a.c26*100)+'%'})</small></span></td>`).join('')}</tr>`;
+
+  // escala
+  const rs=rows(sel,p);
+  $('tierTitle').textContent="ESCALA · "+S[sel].n.toUpperCase();
+  const cnt=[0,0,0,0,0];rs.forEach(r=>cnt[r.ti]++);
+  const top=cnt.indexOf(Math.max(...cnt));
+  $('tiers').innerHTML=S[sel].tiers.map((t,j)=>`<div class="tier ${j==top?'on':''}"><span>${t[0]}</span><span class="rate">${Math.round(t[1]*100)}%</span><span class="n">${cnt[j]} ${cnt[j]==1?'Partner':'Partners'}</span></div>`).join('');
+  const b=bonus(p);
+  $('bonus').style.display=sel==2?'block':'none';
+  $('bonus').innerHTML=`+ ${Math.round(b*100)}% de bono por clientes nuevos · meta ${D(p.cliN*p.cliT*12)} al año, cumplimiento ${Math.round(p.k*100)}%`;
+
+  // vendedores
+  const mx=Math.max(...rs.map(r=>Math.abs(r.pago-r.c26)),1);
+  rs.sort((a,b)=>b.obj-a.obj);
+  $('vt').innerHTML=`<tr><th>VENDEDOR</th><th>OBJETIVO MES</th><th>VENTA 2027</th><th>TASA</th><th>COMISIÓN 2027</th><th>COMISIÓN 2026</th><th>DIFERENCIA</th></tr>`+
+   rs.map(r=>{const d=r.pago-r.c26,w=Math.round(Math.abs(d)/mx*70);return `<tr class="${r.n===pick?'pick':''}" onclick="pick=(pick==='${r.n}'?'':'${r.n}');draw()">
+    <td>${r.n}${r.adj&&(p.mode==='adj'||(p.mode==='excel'&&sel>0))?'<span class="adj">ajustado</span>':''}</td><td>${D(r.obj)}</td><td>${D(r.venta)}</td><td>${Math.round(r.t*100)}%</td>
+    <td><b>${D(r.pago)}</b></td><td>${D(r.c26)}</td>
+    <td><div class="bar"><span style="color:${d<0?'var(--green)':'var(--red)'}">${d<0?'−':'+'}${D(Math.abs(d))}</span><i style="width:${w}px;background:${d<0?'var(--green)':'var(--red)'}"></i></div></td></tr>`}).join('');
+  $('vtNote').textContent=S[sel].n+" · verde = la empresa paga menos que en 2026";
+
+  const a=all[sel];
+  $('take').innerHTML=`<b>${S[sel].n}:</b> con ${Math.round(p.c*100)}% de cumplimiento se pagan ${M(a.pago)} en comisiones (${pc(a.pct)} de la venta), `+
+    (a.ah>=0?`<b style="color:var(--green)">${M(a.ah)} menos</b> que en 2026.`:`<b style="color:var(--red)">${M(-a.ah)} más</b> que en 2026.`)+
+    (sel==0?` La tasa depende del tamaño de la venta, no del cumplimiento de la meta.`:` La tasa depende del cumplimiento de la meta de cada Partner.`);
+}
+['cum','objMode','pp','minObj','ajm','cliN','cliT','cli','rep'].forEach(id=>{$(id).addEventListener('input',draw);$(id).addEventListener('change',draw)});
+draw();
+</script>
+</body>
+</html>
